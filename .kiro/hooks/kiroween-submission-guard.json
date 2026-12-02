@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "kiroween-submission-guard",
+      "trigger": "PostFileSave",
+      "matcher": "(\\.gitignore|package\\.json|LICENSE)$",
+      "timeout": 30,
+      "action": {
+        "type": "command",
+        "command": "npm run hooks:verify"
+      }
+    }
+  ]
+}

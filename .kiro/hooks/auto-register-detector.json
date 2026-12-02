@@ -1,0 +1,25 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "auto-register-detector-on-create",
+      "trigger": "PostFileCreate",
+      "matcher": "src/lib/detectors/.*\\.detector\\.ts$",
+      "timeout": 30,
+      "action": {
+        "type": "command",
+        "command": "npm run hooks:sync"
+      }
+    },
+    {
+      "name": "auto-register-detector-on-save",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/detectors/.*\\.detector\\.ts$",
+      "timeout": 30,
+      "action": {
+        "type": "command",
+        "command": "npm run hooks:sync"
+      }
+    }
+  ]
+}

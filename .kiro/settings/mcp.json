@@ -1,0 +1,17 @@
+{
+  "mcpServers": {
+    "code-exorcist": {
+      "command": "node",
+      "args": [
+        "mcp-server/index.mjs"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "list_curse_detectors",
+        "scan_local_workspace",
+        "exorcise_workspace_patch",
+        "generate_kiro_remediation_spec"
+      ]
+    }
+  }
+}

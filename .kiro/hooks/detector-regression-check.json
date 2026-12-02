@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "detector-regression-check",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/(detectors|exorcist)/.*\\.ts$",
+      "timeout": 60,
+      "action": {
+        "type": "command",
+        "command": "npm run test:run"
+      }
+    }
+  ]
+}
