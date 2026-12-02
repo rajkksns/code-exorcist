@@ -159,7 +159,7 @@ export function ExorcistDashboard({
         : "#34d399";
 
   return (
-    <div className="min-h-screen catacomb-grid-bg pb-24">
+    <div className="min-h-screen catacomb-grid-bg pb-32">
       {/* Top Cathedral Navigation Bar */}
       <header className="sticky top-0 z-30 border-b border-white/10 bg-obsidian/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3.5 sm:px-6">

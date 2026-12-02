@@ -104,11 +104,19 @@ export const AncientRelicsDetector: CurseDetector = {
         remediation: relic
           ? `Migrate from ${pkg} to ${relic.replacement}.`
           : `Audit ${pkg} for an actively maintained alternative.`,
-        exorcismAction: {
-          kind: "remove-dep",
-          packageName: pkg,
-          section: snapshot.packageJson?.dependencies?.[pkg] ? "dependencies" : "devDependencies",
-        },
+        exorcismAction:
+          isImported && !isDeprecated && intel?.latestVersion
+            ? {
+                kind: "upgrade-dep",
+                packageName: pkg,
+                targetVersion: `^${intel.latestVersion}`,
+                replacementNote: relic?.replacement,
+              }
+            : {
+                kind: "remove-dep",
+                packageName: pkg,
+                section: snapshot.packageJson?.dependencies?.[pkg] ? "dependencies" : "devDependencies",
+              },
       });
     }
 

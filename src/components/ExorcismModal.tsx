@@ -43,7 +43,12 @@ export function ExorcismModal({ plan, onClose }: ExorcismModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="exorcism-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    >
       <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-spectral/40 bg-crypt shadow-[0_0_60px_rgba(52,211,153,0.2)]">
         {/* Header */}
         <div className="flex items-start justify-between border-b border-white/10 bg-gradient-to-r from-spectral/10 via-transparent to-eldritch/10 px-6 py-5">
@@ -52,7 +57,7 @@ export function ExorcismModal({ plan, onClose }: ExorcismModalProps) {
               <Sparkles className="h-3.5 w-3.5" />
               EXORCISM RITUAL COMPLETE
             </div>
-            <h2 className="mt-2 font-gothic text-2xl font-bold text-parchment">
+            <h2 id="exorcism-modal-title" className="mt-2 font-gothic text-2xl font-bold text-parchment">
               Sanctification Plan for {plan.repoName}
             </h2>
           </div>
@@ -148,14 +153,26 @@ export function ExorcismModal({ plan, onClose }: ExorcismModalProps) {
               type="button"
               onClick={() =>
                 handleDownload(
-                  activeTab === "kiro" ? "exorcism-spec.md" : "exorcism.patch",
-                  activeTab === "kiro" ? plan.kiroSpecMarkdown : plan.unifiedPatch
+                  activeTab === "kiro"
+                    ? "exorcism-spec.md"
+                    : activeTab === "cli"
+                      ? "exorcise-ritual.sh"
+                      : "exorcism.patch",
+                  activeTab === "kiro"
+                    ? plan.kiroSpecMarkdown
+                    : activeTab === "cli"
+                      ? plan.cliCommands.join("\n") + "\n"
+                      : plan.unifiedPatch
                 )
               }
               className="inline-flex items-center gap-1.5 rounded-lg border border-spectral/40 bg-spectral/20 px-3 py-1.5 text-xs font-mono text-spectral hover:bg-spectral/30"
             >
               <Download className="h-3.5 w-3.5" />
-              {activeTab === "kiro" ? "Download Spec" : "Download .patch"}
+              {activeTab === "kiro"
+                ? "Download Spec"
+                : activeTab === "cli"
+                  ? "Download .sh"
+                  : "Download .patch"}
             </button>
           </div>
         </div>

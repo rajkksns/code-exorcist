@@ -20,9 +20,22 @@ describe("Exorcism Unified Patch Generator", () => {
     expect(plan.unifiedPatch).toContain("+++ /dev/null");
     expect(plan.unifiedPatch).toMatch(/@@ -\d+,\d+ \+\d+,\d+ @@/);
 
-    expect(plan.cliCommands.some((c) => c.startsWith("npm uninstall "))).toBe(true);
-    expect(plan.cliCommands.some((c) => c.startsWith("npm install "))).toBe(true);
+    const uninstallCmd = plan.cliCommands.find((c) => c.startsWith("npm uninstall ")) || "";
+    const installCmd = plan.cliCommands.find((c) => c.startsWith("npm install ")) || "";
+    expect(uninstallCmd.length).toBeGreaterThan(0);
+    expect(installCmd.length).toBeGreaterThan(0);
     expect(plan.cliCommands.some((c) => c.startsWith("git rm "))).toBe(true);
+
+    const uninstalled = new Set(uninstallCmd.replace("npm uninstall ", "").split(/\s+/));
+    const installed = installCmd
+      .replace("npm install ", "")
+      .split(/\s+/)
+      .map((s) => s.replace(/@[\^~]?[\d.]+.*$/, ""));
+    for (const pkg of installed) {
+      expect(uninstalled.has(pkg)).toBe(false);
+    }
+
+    expect(plan.unifiedPatch).toContain('process.env.STRIPE_FALLBACK || ""; // EXORCISED hardcoded secret');
 
     expect(plan.kiroSpecMarkdown).toContain("EARS Syntax");
     expect(plan.kiroSpecMarkdown).toContain("THE SYSTEM SHALL");

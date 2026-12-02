@@ -75,7 +75,7 @@ function CryptGraphView({ nodes, edges }: { nodes: CryptGraphNode[]; edges: Cryp
           {nodes.length} nodes &middot; {edges.length} AST import edges
         </span>
       </div>
-      <svg viewBox={`0 0 960 ${layout.height}`} className="w-full min-w-[680px]">
+      <svg viewBox={`0 0 1000 ${layout.height}`} className="w-full min-w-[680px]">
         {edges.map((edge, idx) => {
           const a = layout.coords.get(edge.from);
           const b = layout.coords.get(edge.to);

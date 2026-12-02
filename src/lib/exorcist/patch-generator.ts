@@ -1,3 +1,4 @@
+import { buildModuleGraph, normalizePosixPath } from "@/lib/ast/module-graph";
 import { computeHauntingScore } from "@/lib/scanner/analyze-snapshot";
 import type {
   CurseFinding,
@@ -92,50 +93,9 @@ export function generateExorcismPlan(
   const uninstallPkgs = new Set<string>();
   const upgradeSpecs = new Set<string>();
   const deletedFiles = new Set<string>();
-
-  if (snapshot.packageJson) {
-    const beforePkgText =
-      snapshot.packageJsonRaw || JSON.stringify(snapshot.packageJson, null, 2) + "\n";
-    const clonedPkg = JSON.parse(JSON.stringify(snapshot.packageJson)) as PackageManifest;
-    let pkgChanged = false;
-
-    for (const f of chosen) {
-      const act = f.exorcismAction;
-      if (act.kind === "remove-dep") {
-        if (clonedPkg.dependencies?.[act.packageName]) {
-          delete clonedPkg.dependencies[act.packageName];
-          uninstallPkgs.add(act.packageName);
-          pkgChanged = true;
-        }
-        if (clonedPkg.devDependencies?.[act.packageName]) {
-          delete clonedPkg.devDependencies[act.packageName];
-          uninstallPkgs.add(act.packageName);
-          pkgChanged = true;
-        }
-      } else if (act.kind === "upgrade-dep") {
-        if (!uninstallPkgs.has(act.packageName)) {
-          if (clonedPkg.dependencies?.[act.packageName]) {
-            clonedPkg.dependencies[act.packageName] = act.targetVersion;
-            upgradeSpecs.add(`${act.packageName}@${act.targetVersion}`);
-            pkgChanged = true;
-          } else if (clonedPkg.devDependencies?.[act.packageName]) {
-            clonedPkg.devDependencies[act.packageName] = act.targetVersion;
-            upgradeSpecs.add(`${act.packageName}@${act.targetVersion}`);
-            pkgChanged = true;
-          }
-        }
-      }
-    }
-
-    if (pkgChanged) {
-      const afterPkgText = JSON.stringify(clonedPkg, null, 2) + "\n";
-      const pkgDiff = createUnifiedFileDiff("package.json", beforePkgText, afterPkgText);
-      if (pkgDiff) diffs.push(pkgDiff);
-    }
-  }
-
   const fileLineEdits = new Map<string, Map<number, (orig: string) => string>>();
 
+  // Collect file deletions and source line edits first so we know which imports remain active.
   for (const f of chosen) {
     const act = f.exorcismAction;
     if (act.kind === "delete-file") {
@@ -147,7 +107,83 @@ export function generateExorcismPlan(
         .set(act.line, (orig) => orig.replace(/^(\s*)export\s+/, "$1"));
     } else if (act.kind === "sanitize-line") {
       if (!fileLineEdits.has(act.filePath)) fileLineEdits.set(act.filePath, new Map());
-      fileLineEdits.get(act.filePath)!.set(act.line, () => act.replacementComment);
+      fileLineEdits.get(act.filePath)!.set(act.line, (orig) => {
+        const assignMatch = orig.match(
+          /^(\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z0-9_$]+)\s*(?::[^=]+)?=\s*)(.+?);?\s*$/
+        );
+        if (assignMatch && f.id.startsWith("hexed-secret:")) {
+          return `${assignMatch[1]}process.env.${assignMatch[2]} || ""; // EXORCISED hardcoded secret`;
+        }
+        const indentMatch = orig.match(/^(\s*)/);
+        return `${indentMatch ? indentMatch[1] : ""}${act.replacementComment}`;
+      });
+    }
+  }
+
+  const keptFiles = snapshot.files.filter(
+    (file) => !deletedFiles.has(normalizePosixPath(file.path))
+  );
+  const importedInKeptFiles = buildModuleGraph(keptFiles).importedPackages;
+  const zombiePackages = new Set(
+    chosen.filter((f) => f.curseType === "zombie-dep").map((f) => f.target)
+  );
+  const upgradeTargets = new Map<string, string>();
+  const removeCandidates = new Set<string>();
+
+  for (const f of chosen) {
+    const act = f.exorcismAction;
+    if (act.kind === "remove-dep") {
+      removeCandidates.add(act.packageName);
+    } else if (act.kind === "upgrade-dep") {
+      // Prefer explicit CVE remediation upgrades over general staleness bumps
+      if (f.curseType === "cve-curse" || !upgradeTargets.has(act.packageName)) {
+        upgradeTargets.set(act.packageName, act.targetVersion);
+      }
+    }
+  }
+
+  if (snapshot.packageJson) {
+    const beforePkgText =
+      snapshot.packageJsonRaw || JSON.stringify(snapshot.packageJson, null, 2) + "\n";
+    const clonedPkg = JSON.parse(JSON.stringify(snapshot.packageJson)) as PackageManifest;
+    let pkgChanged = false;
+
+    const candidatePkgs = new Set([...removeCandidates, ...upgradeTargets.keys()]);
+    for (const pkg of candidatePkgs) {
+      const shouldRemove =
+        (zombiePackages.has(pkg) || removeCandidates.has(pkg)) &&
+        !importedInKeptFiles.has(pkg) &&
+        (!upgradeTargets.has(pkg) || zombiePackages.has(pkg));
+
+      if (shouldRemove) {
+        if (clonedPkg.dependencies?.[pkg]) {
+          delete clonedPkg.dependencies[pkg];
+          uninstallPkgs.add(pkg);
+          pkgChanged = true;
+        }
+        if (clonedPkg.devDependencies?.[pkg]) {
+          delete clonedPkg.devDependencies[pkg];
+          uninstallPkgs.add(pkg);
+          pkgChanged = true;
+        }
+      } else if (upgradeTargets.has(pkg)) {
+        const targetVer = upgradeTargets.get(pkg)!;
+        if (clonedPkg.dependencies?.[pkg]) {
+          clonedPkg.dependencies[pkg] = targetVer;
+          upgradeSpecs.add(`${pkg}@${targetVer}`);
+          pkgChanged = true;
+        } else if (clonedPkg.devDependencies?.[pkg]) {
+          clonedPkg.devDependencies[pkg] = targetVer;
+          upgradeSpecs.add(`${pkg}@${targetVer}`);
+          pkgChanged = true;
+        }
+      }
+    }
+
+    if (pkgChanged) {
+      const afterPkgText = JSON.stringify(clonedPkg, null, 2) + "\n";
+      const pkgDiff = createUnifiedFileDiff("package.json", beforePkgText, afterPkgText);
+      if (pkgDiff) diffs.push(pkgDiff);
     }
   }
 

@@ -14,7 +14,12 @@ export function KiroShowcaseModal({ open, detectors, onClose }: KiroShowcaseModa
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="kiro-modal-title"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm"
+    >
       <div className="relative flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-eldritch/45 bg-crypt shadow-[0_0_55px_rgba(168,85,247,0.22)]">
         <div className="flex items-center justify-between border-b border-white/10 bg-gradient-to-r from-eldritch/15 to-transparent px-6 py-5">
           <div>
@@ -22,7 +27,7 @@ export function KiroShowcaseModal({ open, detectors, onClose }: KiroShowcaseModa
               <FolderGit2 className="h-3.5 w-3.5" />
               KIROWEEN 2026 ARCHITECTURE
             </div>
-            <h2 className="mt-2 font-gothic text-2xl font-bold text-parchment">
+            <h2 id="kiro-modal-title" className="mt-2 font-gothic text-2xl font-bold text-parchment">
               Inside <code className="font-mono text-purple-300">/.kiro</code> &amp; Self-Wiring Hooks
             </h2>
           </div>
