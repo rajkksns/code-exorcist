@@ -1,26 +1,35 @@
-# 🕯️ Code Exorcist — Gothic Dead-Code, Zombie Dependency & CVE Reaper
+# Code Exorcist
 
-**Built for Kiroween 2026** (*Costume Contest Track + MCP Bonus*).
+Built for **Kiroween 2026** (Costume Contest track, plus the MCP server).
 
-> *Stop staring at stale JSON audit tables. Summon your repository as an interactive Gothic graveyard where bundle bloat scales tombstones, stale packages gather cobwebs, and crimson CVE runes glow—then exorcise them into a clean unified `.patch` and Kiro Spec with one click.*
+Dependency audits usually end up as gray CLI tables that nobody opens twice. For Kiroween, I wanted to see what happens when dead code, unused npm packages, and security advisories show up as a Gothic graveyard where every visual cue actually maps to static analysis data.
 
----
+You open a repo, walk around with a cursor lantern, inspect the tombstones, and export a working unified `.patch` or Kiro spec to clean things up.
 
-## ✨ Key Features
-- **Instant Zero-Friction Analysis:** Pre-loaded **Haunted Preset Crypts** (`acmecorp/legacy-saas-dashboard`, `shadowlabs/webhook-crypt-api`, `cleanstack/sanctified-edge-app`) plus **Live Public GitHub URL** scanning and **Paste Manifest** mode.
-- **Deterministic 5-Detector Engine (`@babel/parser` + OSV.dev + npm):**
-  1. `zombie-deps`: Finds unused runtime dependencies (with framework allowlists for Next.js/React/Tailwind/TypeScript).
-  2. `cve-curses`: Cross-references `api.osv.dev/v1/querybatch` and known critical CVEs.
-  3. `ancient-relics`: Flags deprecated, stale (`> 24` months), or bloated legacy packages (`moment`, `request`, `left-pad`, `uuid`).
-  4. `ghost-files`: Traces the AST module graph for unreferenced phantom files and dead named exports.
-  5. `hexed-patterns`: Catches circular import loops, stray `debugger;` statements, and hardcoded secret tokens.
-- **Dual-Mode Costume UI:** Toggle between **Catacomb Lantern Mode** (cursor-following amber lantern beam + drifting mist) and **Engineer Mode**, switch between **Graveyard Tombstones** and **AST Crypt Graph**, and toggle optional zero-asset **Web Audio cathedral organ & chimes**.
-- **One-Click Exorcism Ritual:** Generates an instant **unified `exorcism.patch`**, terminal `npm uninstall`/`npm install`/`git rm` commands, and an exportable **EARS-syntax `.kiro` remediation spec**.
-- **Native Kiro IDE MCP Server (`mcp-server/index.mjs`):** Exposes `list_curse_detectors`, `scan_local_workspace`, `exorcise_workspace_patch`, and `generate_kiro_remediation_spec` directly inside Kiro.
+## How it works
 
----
+You can try it three ways without signing in or adding API keys:
 
-## 🏗️ Architecture & How `/.kiro` Powers Everything
+1. **Preset repos** (`acmecorp/legacy-saas-dashboard`, `shadowlabs/webhook-crypt-api`, `cleanstack/sanctified-edge-app`) that run live through the AST analyzer.
+2. **Public GitHub URL**: fetches the git tree via `api.github.com` and pulls source files from `raw.githubusercontent.com` so unauthenticated scans do not burn through the REST API rate limit.
+3. **Paste manifest**: drop in a `package.json` and a TypeScript/JavaScript snippet directly.
+
+Behind the scenes, five detectors run against the parsed AST and package metadata:
+
+- `zombie-deps`: flags runtime `dependencies` that are never imported in source files, `package.json` scripts, or config files, while skipping framework packages like `next`, `react`, `tailwindcss`, `typescript`, and `@types/*`.
+- `cve-curses`: batches package versions to `https://api.osv.dev/v1/querybatch` (with local fallback signatures for common vulnerable ranges like `lodash < 4.17.21`) and links crimson badges directly to `osv.dev`.
+- `ancient-relics`: checks `registry.npmjs.org` for deprecation messages, months since the last publish, and legacy libraries (`moment`, `request`, `uuid`, `left-pad`).
+- `ghost-files`: builds a cross-file import/export graph to find orphan modules (excluding Next.js entrypoints like `page.tsx`, `layout.tsx`, and `route.ts`) plus unused named exports.
+- `hexed-patterns`: catches circular module imports, stray `debugger;` lines, and hardcoded key patterns.
+
+In **Catacomb Lantern Mode**, tombstone height scales with unpacked KB weight and SVG cobwebs thicken based on how many months a package has gone unmaintained. If you just want a flat view for triage, click **Engineer Mode** in the top bar. There is also an optional Web Audio synthesizer (`src/lib/audio/cathedral-synth.ts`) for ambient organ chords and scan chimes, muted by default.
+
+Selecting findings and clicking **Perform Exorcism** generates:
+- A downloadable unified `exorcism.patch` with computed diff hunk line counts (`@@ -a,b +c,d @@`)
+- Copy-ready `npm uninstall`, `npm install`, and `git rm` commands
+- An EARS-syntax Kiro remediation spec
+
+## Architecture and `/.kiro` setup
 
 ```mermaid
 flowchart LR
@@ -33,30 +42,27 @@ flowchart LR
     KiroIDE[Kiro IDE] <-->|stdio MCP| MCP[mcp-server/index.mjs]
 ```
 
-- **`.kiro/steering/`**: Persistent `product.md`, `tech.md`, `structure.md`, and conditional `ast-and-patch-safety.md` rules preventing Babel traversal crashes and false-positive zombie dependency flags.
-- **`.kiro/specs/`**: Complete `requirements.md` (EARS syntax), `design.md` (Mermaid), and wave-ordered `tasks.md` for `modular-curse-engine`, `catacomb-lantern-ui`, and `exorcist-mcp-and-hooks`.
-- **`.kiro/hooks/`**: `v1` hooks that auto-register new `*.detector.ts` plugins, run Vitest regressions, and guard Kiroween `LICENSE` / `.gitignore` compliance.
-- **`.kiro/settings/mcp.json`**: Pre-wired `code-exorcist` MCP server ready for Kiro IDE.
+I kept the `/.kiro` setup tightly coupled to the codebase:
 
----
+- `.kiro/specs/`: requirements (EARS syntax), Mermaid designs, and task lists across `modular-curse-engine`, `catacomb-lantern-ui`, and `exorcist-mcp-and-hooks`.
+- `.kiro/steering/`: `product.md`, `tech.md`, `structure.md`, and `ast-and-patch-safety.md` (which keeps Babel AST parsing safe and prevents Next.js framework false positives).
+- `.kiro/hooks/`: `v1` JSON hooks (`auto-register-detector.json`, `detector-regression-check.json`, `kiroween-submission-guard.json`). Saving any `*.detector.ts` file runs `scripts/kiro-hooks/sync-detectors.mjs` to regenerate `src/lib/detectors/registry.generated.ts` and `docs/DETECTORS.md`.
+- `.kiro/settings/mcp.json`: registers the standalone Node 24 ESM MCP server at `mcp-server/index.mjs` (`list_curse_detectors`, `scan_local_workspace`, `exorcise_workspace_patch`, `generate_kiro_remediation_spec`).
 
-## 🚀 Local Setup & Verification
+## Running locally
 
 ```bash
 npm install
-npm run hooks:sync      # Regenerates detector registry & docs/DETECTORS.md
-npm run hooks:verify    # Validates LICENSE, .gitignore, steering, specs, hooks & MCP
-npm run test:run        # Runs unit + stdio MCP integration tests
-npm run typecheck       # TypeScript strict check
-npm run build           # Production build
-npm run dev             # Starts http://localhost:3000
+npm run hooks:sync      # Rebuild detector registry and docs/DETECTORS.md
+npm run hooks:verify    # Check LICENSE, .gitignore, steering, specs, hooks, and MCP config
+npm run test:run        # Run unit tests + stdio MCP integration test
+npm run typecheck       # Run tsc --noEmit
+npm run build           # Production Next.js build
+npm run dev             # Open http://localhost:3000
 ```
 
-### Using with Kiro IDE
-Open this folder in **Kiro**—`.kiro/settings/mcp.json` automatically exposes the `code-exorcist` MCP tools so you can ask Kiro:
-> *"Scan this workspace with code-exorcist and generate a remediation spec."*
+If you open this directory in **Kiro**, `.kiro/settings/mcp.json` connects the `code-exorcist` MCP server automatically so you can run `scan_local_workspace` from chat.
 
----
+## License
 
-## 📄 License
-MIT License — see [LICENSE](./LICENSE).
+MIT License. See [LICENSE](./LICENSE).

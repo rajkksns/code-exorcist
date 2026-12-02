@@ -1,39 +1,46 @@
-# How I Built a Self-Wiring Gothic Dead-Code Reaper With Kiro (Kiroween 2026)
+# Building a Self-Wiring Gothic Dead-Code Reaper With Kiro (Kiroween 2026)
 
-*Written as part of **Kiroween 2026**.*
+*Written as part of Kiroween 2026.*
 
-Most dependency audit tools feel like tax paperwork: long gray tables of CVE IDs and bundle kilobytes that sit unread in CI logs. For **Kiroween 2026**, I wanted to turn repository cleanup into an atmospheric, unforgettable experience—without sacrificing deterministic engineering accuracy.
+Most dependency scanners print a wall of gray text in a CI log that nobody reads until something breaks in production. For **Kiroween 2026**, I wanted to turn that chore into something visual and fun to poke around in, while still producing real, deterministic cleanup patches you could actually apply to a repo.
 
-That idea became **Code Exorcist** (*Costume Contest* track): an interactive Gothic graveyard that analyzes any JavaScript/TypeScript repository using `@babel/parser`, `OSV.dev`, and the `npm` registry—and exorcises dead code, zombie packages, and security vulnerabilities into a clean unified `.patch` and Kiro Spec in one click.
-
----
-
-## 1. Making the Spooky UI Mean Something
-Instead of pasting Halloween clip art onto a generic dashboard, every visual detail in **Catacomb Lantern Mode** encodes real data:
-- **Tombstone Scale** = Estimated unpacked KB weight
-- **SVG Cobweb Density (Levels 0–3)** = Months since the last npm maintainer release or deprecation status
-- **Pulsing Crimson Runes** = Real security advisories fetched from `https://api.osv.dev/v1/querybatch`, linked directly to `osv.dev`
-- **Spectral Ghosts** = Orphan modules (`0` incoming imports) and unused named exports found in the AST module graph
-
-And for quick day-to-day triage, one click switches between **Catacomb Lantern Mode** (cursor-tracked amber lantern spotlight + drifting mist + optional Web Audio cathedral organ) and **Engineer Mode**.
+That project is **Code Exorcist**, built for the Costume Contest track. It parses JavaScript and TypeScript repositories with `@babel/parser`, queries `OSV.dev` and the npm registry, and renders what it finds as a candlelit graveyard. Clicking **Perform Exorcism** outputs a valid unified Git `.patch`, terminal commands, and an EARS-syntax Kiro remediation spec.
 
 ---
 
-## 2. How `/.kiro` Turned Into Our Architecture Engine
-Instead of using AI via ad-hoc chat prompts, we structured Code Exorcist around Kiro's four pillars inside `/.kiro/`:
+## Making the Halloween theme carry real data
 
-1. **Spec-Driven Development (`.kiro/specs/`):**
-   We authored EARS-syntax `requirements.md`, Mermaid `design.md`, and wave-ordered `tasks.md` specs for the curse engine, the lantern UI, and the MCP server before implementing features.
-2. **Anti-Hallucination Steering (`.kiro/steering/`):**
-   Static AST analyzers have classic failure modes: crashing on modern TypeScript/JSX syntax, flagging `next` or `tailwindcss` as "unused" because they aren't imported via ES imports, or flagging `src/app/page.tsx` as an "orphan file." Encoding those exact allowlists inside `.kiro/steering/ast-and-patch-safety.md` prevented regressions across the entire build.
-3. **Self-Wiring Agent Hooks (`.kiro/hooks/`):**
-   Whenever a new `*.detector.ts` plugin is created or saved, `.kiro/hooks/auto-register-detector.json` runs `scripts/kiro-hooks/sync-detectors.mjs`, automatically regenerating `src/lib/detectors/registry.generated.ts` and `docs/DETECTORS.md`. A second hook runs Vitest regressions, and a third hook verifies Kiroween submission compliance (`LICENSE`, `.gitignore` not ignoring `.kiro`, valid JSON/frontmatter).
-4. **Native MCP Integration (`.kiro/settings/mcp.json`):**
-   We bundled a standalone pure-ESM MCP server (`mcp-server/index.mjs`) exposing `list_curse_detectors`, `scan_local_workspace`, `exorcise_workspace_patch`, and `generate_kiro_remediation_spec` directly inside Kiro IDE.
+The biggest trap in a Costume Contest build is slapping spooky CSS on top of fake numbers. I set a strict rule early on: every visual detail on a tombstone had to encode a real metric from the scanner.
+
+- **Tombstone height:** scales with the unpacked KB weight of a dependency or file size.
+- **Corner cobwebs (levels 0 to 3):** thicken based on how many months have passed since the package's last npm publish (or whether it is deprecated).
+- **Crimson runes:** appear only when `https://api.osv.dev/v1/querybatch` or known CVE version checks match an advisory, with direct links to `osv.dev`.
+- **Ghost cards:** trace the AST import graph to catch files with zero incoming imports and exported symbols nothing imports.
+
+When you want to inspect details quickly without the cursor lantern spotlight and drifting mist, a single toggle in the header switches to **Engineer Mode**. I also built a tiny zero-asset Web Audio synthesizer (`src/lib/audio/cathedral-synth.ts`) for an optional organ drone and scan chime, muted by default.
 
 ---
 
-## 3. Dogfooding the Exorcist on Itself
-We wired an integration test using `@modelcontextprotocol/sdk`'s `StdioClientTransport` that spawns our MCP server and runs `scan_local_workspace` directly on the `code-exorcist` repository—verifying that Code Exorcist itself earns a **Sanctified** score.
+## Three bugs that shaped the engine
 
-Building for **Kiroween 2026** showed how much faster—and cleaner—AI-assisted development becomes when specs, steering rules, hooks, and MCP live right inside the repository alongside the code.
+1. **Dodging `@babel/traverse` bundling headaches:** `@babel/traverse` frequently throws CJS/ESM `.default` interop errors inside Next.js App Router and Node 24 ESM. Replacing it with a 30-line recursive pre-order walker (`src/lib/ast/walk.ts`) over `@babel/parser` (`errorRecovery: true`) worked cleanly in both the Next.js server and the standalone MCP server.
+2. **Surviving GitHub's 60 req/hr limit:** Fetching 35+ files via `api.github.com/contents` eats an unauthenticated rate limit in two scans. Fetching the git tree once from `api.github.com` and pulling file text from `raw.githubusercontent.com` kept live repo scanning fast without requiring a token.
+3. **Eliminating noisy false positives:** Early runs flagged `next`, `tailwindcss`, and `src/app/page.tsx` as dead or unused because frameworks invoke them implicitly. Documenting the exact framework allowlists and Next.js App Router entrypoints inside `.kiro/steering/ast-and-patch-safety.md` fixed those false positives across all detectors.
+
+---
+
+## Turning `/.kiro` into real repo plumbing
+
+Looking at last year's top Kiroween projects, the cleanest pattern was using `/.kiro` to automate boring glue work:
+
+- **Specs (`.kiro/specs/`):** I split the project into three specs (`modular-curse-engine`, `catacomb-lantern-ui`, `exorcist-mcp-and-hooks`) with EARS requirements, Mermaid diagrams, and wave-ordered tasks.
+- **Self-wiring hooks (`.kiro/hooks/`):** Saving any `src/lib/detectors/*.detector.ts` file fires `scripts/kiro-hooks/sync-detectors.mjs`, which scans the detector exports, regenerates `src/lib/detectors/registry.generated.ts`, and updates `docs/DETECTORS.md`. Another hook runs `npm run test:run`, and a third verifies that `LICENSE` exists and `.gitignore` never accidentally ignores `/.kiro`.
+- **Standalone MCP server (`.kiro/settings/mcp.json`):** `mcp-server/index.mjs` runs on pure Node 24 ESM over stdio with four tools (`list_curse_detectors`, `scan_local_workspace`, `exorcise_workspace_patch`, `generate_kiro_remediation_spec`).
+
+---
+
+## Dogfooding the scanner on itself
+
+Before wrapping up, I wrote a Vitest integration test (`tests/mcp-server.test.ts`) using `@modelcontextprotocol/sdk`'s `StdioClientTransport` that spawns `mcp-server/index.mjs` and runs `scan_local_workspace` directly on the `code-exorcist` repository. All 5 tests pass, and `code-exorcist` scores `0/100` (**Sanctified**).
+
+Participating in **Kiroween 2026** was a great excuse to combine AST tooling, OSV security lookups, and Kiro's hook/MCP workflow into a tool I actually plan to keep using on my own projects.
