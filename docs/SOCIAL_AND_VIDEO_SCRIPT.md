@@ -5,7 +5,27 @@
 > Copy and post on X / LinkedIn / Instagram, then paste the public post URL into your Devpost submission form:
 
 ```text
-#KiroweenHackathon26 My favorite part of building Code Exorcist with Kiro is putting steering rules and PostFileSave hooks right inside /.kiro. Saving any new AST detector file automatically updates the registry, docs, and tests, and the bundled MCP server lets Kiro scan my workspace for dead code and CVEs directly from chat.
+#KiroweenHackathon26 How many "temporary" npm packages from 2 years ago are still haunting your package.json right now?
+
+Every developer runs npm audit, sees a wall of gray terminal text, and closes the tab. So I built Code Exorcist to make repo cleanup impossible to ignore.
+
+Paste any GitHub repo and it maps your technical debt as an interactive Gothic graveyard:
+• Tombstone height = unpacked KB bundle bloat
+• Corner cobwebs = months since the last npm release
+• Crimson runes = live CVEs pulled from OSV.dev
+• Ghost cards = orphan files & unused exports via Babel AST
+
+Click "Perform Exorcism" and it generates a ready-to-apply Git .patch, clean npm uninstall/upgrade commands, and a structured remediation spec.
+
+My favorite thing about building this in Kiro is how the /.kiro folder keeps specs, steering rules, and event hooks versioned right inside the repo.
+
+It completely changed how I approached development: by putting Next.js AST allowlists into .kiro/steering, I killed framework false positives permanently, and PostFileSave hooks in .kiro/hooks auto-wired every new detector into the code, docs, and Vitest suite on save. It even ships with a standalone stdio MCP server so Kiro can scan and exorcise a local workspace straight from chat.
+
+What is the oldest deprecated package you have ever found hiding in a production codebase?
+
+Open-source repo: https://github.com/rajkksns/code-exorcist
+
+#Kiro #TypeScript #NextJS #OpenSource #WebDev #SoftwareEngineering #MCP
 ```
 
 ---
