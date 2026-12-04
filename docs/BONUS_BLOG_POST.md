@@ -44,3 +44,7 @@ Looking at last year's top Kiroween projects, the cleanest pattern was using `/.
 Before wrapping up, I wrote a Vitest integration test (`tests/mcp-server.test.ts`) using `@modelcontextprotocol/sdk`'s `StdioClientTransport` that spawns `mcp-server/index.mjs` and runs `scan_local_workspace` directly on the `code-exorcist` repository. All 5 tests pass, and `code-exorcist` scores `0/100` (**Sanctified**).
 
 Participating in **Kiroween 2026** was a great excuse to combine AST tooling, OSV security lookups, and Kiro's hook/MCP workflow into a tool I actually plan to keep using on my own projects.
+
+- **Live App:** https://code-exorcist-mci1.vercel.app
+- **Demo Video (1m 54s):** https://youtu.be/SUyzi-653o8
+- **GitHub Repository (MIT):** https://github.com/rajkksns/code-exorcist
