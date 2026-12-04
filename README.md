@@ -2,6 +2,8 @@
 
 ![Code Exorcist Cover Banner](./public/cover.png)
 
+**Live Demo:** https://code-exorcist-mci1.vercel.app
+
 Built for **Kiroween 2026** (Costume Contest track, plus the MCP server).
 
 Dependency audits usually end up as gray CLI tables that nobody opens twice. For Kiroween, I wanted to see what happens when dead code, unused npm packages, and security advisories show up as a Gothic graveyard where every visual cue actually maps to static analysis data.
